@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Apple Rainbow — A Picture Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2E2A22;
+    --ink-soft:#4A4436;
+    --paper:#FBF3E4;
+    --card:#FFFCF5;
+    --night:#1F3357;
+    --night-deep:#101B33;
+    --leaf:#4B7A54;
+    --leaf-dark:#2F4F37;
+    --red:#D3483A;
+    --red-dark:#A93327;
+    --yellow:#E8A83B;
+    --yellow-dark:#C8862A;
+    --pink:#E7A79D;
+    --sun:#F6C453;
+    --wood:#8A5A3B;
+    --wood-dark:#6E4529;
+    --stem:#5B3A24;
+    --shadow: 0 18px 40px -14px rgba(30,22,10,0.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Baloo 2', sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    overflow-x:hidden;
+  }
+  h1,h2,.display{
+    font-family:'Fraunces', serif;
+  }
+
+  /* ---------- shared symbol defs (invisible) ---------- */
+  #assets{position:absolute;width:0;height:0;overflow:hidden;}
+
+  .apple{transition:transform .3s ease;}
+  .apple-red{fill:var(--red);}
+  .apple-red-dark{fill:var(--red-dark);}
+  .apple-green{fill:var(--leaf);}
+  .apple-green-dark{fill:var(--leaf-dark);}
+  .apple-yellow{fill:var(--yellow);}
+  .apple-yellow-dark{fill:var(--yellow-dark);}
+  .apple-pink{fill:var(--pink);}
+  .apple-plain{fill:#AFC79A;}
+  .apple-plain-dark{fill:#8FAE79;}
+
+  /* ---------- top chrome ---------- */
+  .chrome{
+    position:fixed; top:0; left:0; right:0;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 22px;
+    z-index:40;
+    pointer-events:none;
+  }
+  .chrome > *{pointer-events:auto;}
+  .home-btn{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,252,245,0.88);
+    border:2px solid var(--ink);
+    color:var(--ink);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:9px 16px 9px 12px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 4px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .home-btn:hover{transform:translateY(-2px);}
+  .home-btn:active{transform:translateY(2px); box-shadow:0 2px 0 var(--ink);}
+  .page-tag{
+    background:rgba(255,252,245,0.75);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:6px 14px;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.04em;
+  }
+
+  /* ---------- pages ---------- */
+  .page{
+    display:none;
+    min-height:100vh;
+    width:100%;
+    position:relative;
+  }
+  .page.active{display:block;}
+
+  /* ===== COVER ===== */
+  #cover{
+    background:
+      radial-gradient(ellipse 900px 500px at 50% 0%, rgba(255,255,255,0.35), transparent 60%),
+      linear-gradient(180deg,#F3D48A 0%, #EFB964 45%, #DC9A4C 100%);
+    padding:64px 24px 40px;
+  }
+  .cover-inner{
+    max-width:920px; margin:0 auto; text-align:center;
+  }
+  .eyebrow{
+    font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+    font-size:13px; color:var(--wood-dark); margin-bottom:10px;
+  }
+  .cover-title{
+    font-size:clamp(42px,8vw,84px);
+    font-weight:700;
+    line-height:1.02;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .cover-title em{
+    font-style:italic; font-weight:500; color:var(--red-dark);
+  }
+  .cover-sub{
+    font-size:18px; color:var(--ink-soft); margin:0 0 28px;
+    font-family:'Fraunces',serif; font-style:italic;
+  }
+  .cover-tree-wrap{
+    max-width:560px; margin:0 auto 20px;
+  }
+  .begin-btn{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:800; font-size:20px;
+    background:var(--red); color:#FFF9EF;
+    border:none; border-radius:999px;
+    padding:16px 38px;
+    cursor:pointer;
+    box-shadow:0 6px 0 var(--red-dark);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .begin-btn:hover{transform:translateY(-3px);}
+  .begin-btn:active{transform:translateY(3px); box-shadow:0 2px 0 var(--red-dark);}
+
+  .toc-heading{
+    font-family:'Fraunces',serif; font-weight:600; font-size:26px;
+    margin:56px 0 6px;
+  }
+  .toc-note{color:var(--ink-soft); margin-bottom:22px; font-size:15px;}
+  .toc-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:14px;
+    max-width:1000px;
+    margin:0 auto 60px;
+  }
+  .toc-card{
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-radius:16px;
+    padding:14px 10px 12px;
+    cursor:pointer;
+    text-align:center;
+    box-shadow:0 4px 0 rgba(46,42,34,0.3);
+    transition:transform .12s ease;
+  }
+  .toc-card:hover{transform:translateY(-3px);}
+  .toc-num{
+    font-family:'Fraunces',serif; font-weight:700; font-size:13px;
+    color:var(--ink-soft); margin-bottom:6px;
+  }
+  .toc-card svg{width:56px; height:56px;}
+  .toc-label{font-size:12.5px; font-weight:600; margin-top:6px; line-height:1.25;}
+
+  /* ===== STORY PAGE LAYOUT ===== */
+  .story-page{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:100px 6vw 120px;
+  }
+  .story-grid{
+    max-width:1180px;
+    width:100%;
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:44px;
+    align-items:center;
+  }
+  .story-grid.reverse{grid-template-columns:0.85fr 1.15fr;}
+  .story-grid.reverse .scene-box{order:2;}
+  .story-grid.reverse .text-box{order:1;}
+
+  .scene-box{
+    background:rgba(255,255,255,0.18);
+    border-radius:28px;
+    padding:18px;
+  }
+  .scene-box svg{width:100%; height:auto; display:block;}
+
+  .text-box{
+    background:var(--card);
+    border-radius:24px;
+    padding:34px 36px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .text-box::before{
+    content:"";
+    position:absolute; top:0; left:26px; right:26px; height:6px;
+    background:repeating-linear-gradient(90deg, var(--red) 0 18px, transparent 18px 26px);
+    border-radius:0 0 6px 6px;
+    opacity:.6;
+  }
+  .page-num-label{
+    font-weight:700; font-size:12.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .story-text{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(22px,2.6vw,30px);
+    line-height:1.42;
+    color:var(--ink);
+    margin:0;
+  }
+  .story-text .quote{color:var(--red-dark); font-style:italic;}
+
+  /* mood backgrounds */
+  .mood-bored{background:linear-gradient(180deg,#EDE9D6,#E3DFC4);}
+  .mood-wish{background:linear-gradient(180deg,#EAE6D0,#DEDAAF);}
+  .mood-night{background:radial-gradient(ellipse 800px 500px at 50% 10%, #2C4468, var(--night-deep) 75%);}
+  .mood-night .story-text{color:#F4EEDD;}
+  .mood-night .text-box{background:rgba(16,27,51,0.55); box-shadow:0 18px 40px -14px rgba(0,0,0,0.5);}
+  .mood-night .page-num-label{color:#C9D3E8;}
+  .mood-sun{background:linear-gradient(180deg,#FCE5A9,#F5B94E);}
+  .mood-red{background:linear-gradient(180deg,#F7CBA6,#E5744F);}
+  .mood-rain{background:linear-gradient(180deg,#DCEEE3,#AEDABF);}
+  .mood-green{background:linear-gradient(180deg,#CBEAD6,#84C79E);}
+  .mood-time{background:linear-gradient(180deg,#F1E4C4,#E3CD97);}
+  .mood-yellow{background:linear-gradient(180deg,#F9E3A8,#EEBE5A);}
+  .mood-mixed{background:linear-gradient(120deg,#F7CBA6,#CBEAD6 35%,#F9E3A8 68%,#E7A79D);}
+  .mood-farmer{background:linear-gradient(180deg,#FDEAC2,#F1BF6C);}
+  .mood-explain{background:linear-gradient(180deg,#FCE7BA,#EEC77B);}
+  .mood-finale{background:linear-gradient(120deg,#E5744F 0%, #EEBE5A 25%, #A7D9BB 50%, #E7A79D 75%, #E5744F 100%); background-size:300% 300%;}
+  .mood-end{background:linear-gradient(180deg,#F1ECD9,#E7E1C6);}
+
+  /* ---------- bottom nav (apple progress dots = tabs) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0;
+    display:flex; align-items:center; justify-content:center;
+    gap:6px;
+    padding:14px 12px 16px;
+    background:linear-gradient(0deg, rgba(0,0,0,0.10), transparent);
+    z-index:40;
+    flex-wrap:wrap;
+  }
+  .nav-arrow{
+    width:40px; height:40px; border-radius:50%;
+    border:2px solid var(--ink);
+    background:var(--card);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:18px; font-weight:800;
+    box-shadow:0 3px 0 rgba(46,42,34,0.35);
+    flex-shrink:0;
+  }
+  .nav-arrow:disabled{opacity:.35; cursor:default;}
+  .dot-track{display:flex; gap:5px; flex-wrap:wrap; justify-content:center; max-width:640px;}
+  .dot{
+    width:16px; height:16px; border-radius:50% 50% 50% 4px;
+    border:2px solid var(--ink);
+    background:#fff;
+    cursor:pointer;
+    transform:rotate(45deg);
+    transition:transform .15s ease;
+  }
+  .dot.visited{background:var(--dotcolor,#ccc);}
+  .dot.current{transform:rotate(45deg) scale(1.35);}
+  .dot:hover{transform:rotate(45deg) scale(1.2);}
+
+  @media (max-width:860px){
+    .story-grid, .story-grid.reverse{grid-template-columns:1fr; gap:22px;}
+    .story-grid.reverse .scene-box, .story-grid.reverse .text-box{order:0;}
+    .story-page{padding:96px 6vw 130px;}
+    .text-box{padding:26px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== SHARED SVG SYMBOL LIBRARY ===================== -->
+<svg id="assets" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="apple-shape" viewBox="0 0 100 110">
+    <path d="M50,28 C34,10 8,18 6,44 C4,68 22,96 40,102 C46,104 54,104 60,102 C78,96 96,68 94,44 C92,18 66,10 50,28 Z"/>
+    <path d="M50,28 C50,20 46,14 50,6" fill="none" stroke="#5B3A24" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50,10 C58,4 68,8 68,16 C60,20 52,18 50,10 Z" fill="#5B8A57"/>
+  </symbol>
+
+  <symbol id="tree-shape" viewBox="0 0 400 340">
+    <rect x="182" y="200" width="36" height="140" rx="10" fill="#8A5A3B"/>
+    <path d="M182,240 Q140,260 120,300" stroke="#8A5A3B" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M218,230 Q262,250 284,292" stroke="#8A5A3B" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <ellipse cx="200" cy="130" rx="190" ry="135" fill="#5B8A57"/>
+    <ellipse cx="120" cy="170" rx="110" ry="85" fill="#4B7A54"/>
+    <ellipse cx="290" cy="160" rx="110" ry="88" fill="#4B7A54"/>
+    <ellipse cx="200" cy="90" rx="140" ry="95" fill="#6B9B6E"/>
+  </symbol>
+
+  <symbol id="sun-char" viewBox="0 0 200 200">
+    <g id="rays" stroke="#E8942F" stroke-width="10" stroke-linecap="round">
+      <line x1="100" y1="6" x2="100" y2="34"/>
+      <line x1="100" y1="166" x2="100" y2="194"/>
+      <line x1="6" y1="100" x2="34" y2="100"/>
+      <line x1="166" y1="100" x2="194" y2="100"/>
+      <line x1="34" y1="34" x2="54" y2="54"/>
+      <line x1="146" y1="146" x2="166" y2="166"/>
+      <line x1="34" y1="166" x2="54" y2="146"/>
+      <line x1="146" y1="54" x2="166" y2="34"/>
+    </g>
+    <circle cx="100" cy="100" r="62" fill="#F6C453" stroke="#E8942F" stroke-width="5"/>
+    <circle cx="80" cy="92" r="7" fill="#3A2A1C"/>
+    <circle cx="122" cy="92" r="7" fill="#3A2A1C"/>
+    <path d="M76,118 Q100,138 124,118" fill="none" stroke="#3A2A1C" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="66" cy="112" r="8" fill="#EF8B63" opacity=".55"/>
+    <circle cx="134" cy="112" r="8" fill="#EF8B63" opacity=".55"/>
+  </symbol>
+
+  <symbol id="cloud-char" viewBox="0 0 220 160">
+    <path d="M50,110 a34,34 0 0 1 8,-66 a44,44 0 0 1 84,-6 a36,36 0 0 1 46,58 a30,30 0 0 1 -8,58 h-108 a30,30 0 0 1 -22,-44 Z" fill="#EAF3EE" stroke="#B9CFC3" stroke-width="4"/>
+    <circle cx="88" cy="80" r="7" fill="#3A2A1C"/>
+    <circle cx="132" cy="80" r="7" fill="#3A2A1C"/>
+    <path d="M86,100 Q110,90 134,100" fill="none" stroke="#3A2A1C" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#8FC2E8">
+      <path d="M70,150 q-6,14 0,20 q6,-6 0,-20Z"/>
+      <path d="M110,155 q-6,14 0,20 q6,-6 0,-20Z"/>
+      <path d="M150,148 q-6,14 0,20 q6,-6 0,-20Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="time-char" viewBox="0 0 160 220">
+    <path d="M30,20 h100 v10 l-38,70 l38,70 v10 h-100 v-10 l38,-70 l-38,-70 Z" fill="#E9D9B0" stroke="#8A5A3B" stroke-width="5"/>
+    <rect x="24" y="10" width="112" height="16" rx="6" fill="#8A5A3B"/>
+    <rect x="24" y="194" width="112" height="16" rx="6" fill="#8A5A3B"/>
+    <path d="M52,40 h56 l-28,58 Z" fill="#D3B26B" opacity=".8"/>
+    <path d="M52,180 h56 l-28,-58 Z" fill="#D3B26B" opacity=".5"/>
+    <circle cx="66" cy="98" r="6" fill="#3A2A1C"/>
+    <circle cx="94" cy="98" r="6" fill="#3A2A1C"/>
+    <path d="M64,116 Q80,128 96,116" fill="none" stroke="#3A2A1C" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="moon-char" viewBox="0 0 200 200">
+    <path d="M120,20 A80,80 0 1 0 120,180 A64,64 0 1 1 120,20 Z" fill="#FDF6E3" stroke="#E8DAB0" stroke-width="4"/>
+    <circle cx="96" cy="96" r="6" fill="#3A2A1C"/>
+    <circle cx="126" cy="92" r="6" fill="#3A2A1C"/>
+    <path d="M94,116 Q110,128 128,112" fill="none" stroke="#3A2A1C" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="86" cy="110" r="6" fill="#EF8B63" opacity=".4"/>
+  </symbol>
+
+  <symbol id="farmer-char" viewBox="0 0 140 220">
+    <ellipse cx="70" cy="200" rx="46" ry="12" fill="#00000018"/>
+    <rect x="48" y="110" width="44" height="80" rx="14" fill="#6B8E5A"/>
+    <circle cx="70" cy="76" r="34" fill="#EAC49A"/>
+    <path d="M32,66 Q70,20 108,66 Q100,50 70,50 Q40,50 32,66Z" fill="#8A5A3B"/>
+    <ellipse cx="70" cy="60" rx="46" ry="10" fill="#8A5A3B"/>
+    <circle cx="58" cy="78" r="5" fill="#3A2A1C"/>
+    <circle cx="82" cy="78" r="5" fill="#3A2A1C"/>
+    <path d="M52,60 Q108,44 108,64" fill="none" stroke="none"/>
+    <path d="M50,96 Q70,110 90,96" fill="none" stroke="#3A2A1C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M46,120 L20,150" stroke="#EAC49A" stroke-width="14" stroke-linecap="round"/>
+    <path d="M94,120 L118,100" stroke="#EAC49A" stroke-width="14" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="basket" viewBox="0 0 120 90">
+    <path d="M14,34 h92 l-12,50 a10,10 0 0 1 -10,8 h-48 a10,10 0 0 1 -10,-8 Z" fill="#B5824A"/>
+    <path d="M14,34 h92" stroke="#8A5A3B" stroke-width="4"/>
+    <path d="M30,34 Q60,-8 90,34" fill="none" stroke="#8A5A3B" stroke-width="6"/>
+  </symbol>
+
+  <symbol id="star" viewBox="0 0 20 20">
+    <path d="M10,0 L12,8 L20,10 L12,12 L10,20 L8,12 L0,10 L8,8 Z" fill="#F4EEDD"/>
+  </symbol>
+
+  <symbol id="raindrop" viewBox="0 0 20 30">
+    <path d="M10,0 C10,0 20,16 20,22 a10,10 0 0 1 -20,0 C0,16 10,0 10,0 Z" fill="#A9D6E5"/>
+  </symbol>
+</defs>
+</svg>
+
+<!-- ===================== TOP CHROME ===================== -->
+<div class="chrome">
+  <button class="home-btn" onclick="goTo('cover')">🏡 Home</button>
+  <div class="page-tag" id="pageTag">Cover</div>
+</div>
+
+<!-- ===================== COVER / HOME PAGE ===================== -->
+<section class="page active" id="page-cover">
+  <div id="cover">
+    <div class="cover-inner">
+      <div class="eyebrow">An Orchard Story, Read Aloud</div>
+      <h1 class="cover-title">The Apple <em>Rainbow</em></h1>
+      <p class="cover-sub">why apples wear so many colors</p>
+      <div class="cover-tree-wrap">
+        <svg viewBox="0 0 400 340">
+          <use href="#tree-shape"/>
+          <g>
+            <use href="#apple-shape" class="apple-plain" x="60" y="70" width="30" height="33"/>
+            <use href="#apple-shape" class="apple-plain" x="260" y="60" width="30" height="33"/>
+            <use href="#apple-shape" class="apple-plain" x="150" y="40" width="30" height="33"/>
+            <use href="#apple-shape" class="apple-red" x="200" y="90" width="34" height="37"/>
+            <use href="#apple-shape" class="apple-yellow" x="110" y="110" width="30" height="33"/>
+            <use href="#apple-shape" class="apple-green" x="280" y="130" width="28" height="31"/>
+            <use href="#apple-shape" class="apple-pink" x="70" y="150" width="28" height="31"/>
+          </g>
+        </svg>
+      </div>
+      <button class="begin-btn" onclick="goTo('bored')">Begin Reading →</button>
+    </div>
+
+    <h2 class="toc-heading" style="text-align:center;">Table of Contents</h2>
+    <p class="toc-note" style="text-align:center;">Tap any page to jump straight there</p>
+    <div class="toc-grid" id="tocGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== STORY PAGES ===================== -->
+
+<!-- 1 -->
+<section class="page" id="page-bored" data-dot="#AFC79A">
+  <div class="story-page mood-bored">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 340">
+          <use href="#tree-shape"/>
+          <use href="#apple-shape" class="apple-plain" x="60" y="90" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="260" y="80" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="150" y="60" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="200" y="110" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="110" y="130" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="280" y="150" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="70" y="170" width="26" height="29"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 1</div>
+        <p class="story-text">Once upon a time, every apple in the orchard was exactly the same pale green. And they were bored, bored, <b>BORED</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="page" id="page-wish" data-dot="#AFC79A">
+  <div class="story-page mood-wish">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 300 300">
+          <use href="#tree-shape" x="-50" y="0" width="400" height="340" opacity=".5"/>
+          <g transform="translate(90,110)">
+            <use href="#apple-shape" class="apple-plain" width="120" height="132"/>
+          </g>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 2</div>
+        <p class="story-text">"I want to be special," sighed one little apple, swinging gently on her branch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="page" id="page-moon" data-dot="#2C4468">
+  <div class="story-page mood-night">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 300">
+          <use href="#star" x="30" y="20" width="14" height="14"/>
+          <use href="#star" x="340" y="40" width="18" height="18"/>
+          <use href="#star" x="90" y="60" width="10" height="10"/>
+          <use href="#star" x="300" y="200" width="12" height="12"/>
+          <use href="#star" x="20" y="220" width="16" height="16"/>
+          <use href="#moon-char" x="140" y="10" width="140" height="140"/>
+          <use href="#tree-shape" x="20" y="120" width="360" height="180" opacity=".9"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 3</div>
+        <p class="story-text">That night, the wise old Moon looked down at the orchard and smiled. <span class="quote">"I have an idea,"</span> she whispered to the wind.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="page" id="page-friends" data-dot="#2C4468">
+  <div class="story-page mood-night">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 420 220">
+          <use href="#moon-char" x="10" y="20" width="120" height="120"/>
+          <use href="#sun-char" x="150" y="10" width="110" height="110"/>
+          <use href="#cloud-char" x="260" y="30" width="120" height="90"/>
+          <use href="#time-char" x="330" y="5" width="80" height="115"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 4</div>
+        <p class="story-text">She called together her three best friends: Sun, Rain, and Time. <span class="quote">"Each apple needs a story, and every story leaves a color behind."</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="page" id="page-sunact" data-dot="#F6C453">
+  <div class="story-page mood-sun">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 320">
+          <use href="#tree-shape"/>
+          <use href="#sun-char" x="150" y="0" width="110" height="110"/>
+          <use href="#apple-shape" class="apple-plain" x="120" y="60" width="26" height="29"/>
+          <use href="#apple-shape" class="apple-plain" x="230" y="60" width="26" height="29"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 5</div>
+        <p class="story-text">Sun went first. He wrapped his warm golden arms around the apples that reached highest, kissing them every single day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="page" id="page-redreveal" data-dot="#D3483A">
+  <div class="story-page mood-red">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 300 300">
+          <g transform="translate(90,90)">
+            <use href="#apple-shape" class="apple-red" width="120" height="132"/>
+          </g>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 6</div>
+        <p class="story-text">Those apples turned bright, cheerful <b style="color:var(--red-dark);">RED</b> — the color of warmth and giggles.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="page" id="page-rainact" data-dot="#7FB89A">
+  <div class="story-page mood-rain">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 320">
+          <use href="#tree-shape"/>
+          <use href="#cloud-char" x="140" y="0" width="140" height="100"/>
+          <use href="#raindrop" x="120" y="100" width="14" height="20"/>
+          <use href="#raindrop" x="200" y="120" width="14" height="20"/>
+          <use href="#raindrop" x="260" y="105" width="14" height="20"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 7</div>
+        <p class="story-text">Next came Rain, splashing gently on the apples tucked beneath the leaves. Rain sang them cool, quiet lullabies.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="page" id="page-greenreveal" data-dot="#4B7A54">
+  <div class="story-page mood-green">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 300 300">
+          <g transform="translate(90,90)">
+            <use href="#apple-shape" class="apple-green" width="120" height="132"/>
+          </g>
+          <use href="#raindrop" x="60" y="60" width="12" height="18"/>
+          <use href="#raindrop" x="220" y="80" width="12" height="18"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 8</div>
+        <p class="story-text">Those apples stayed a soft, crisp <b style="color:var(--leaf-dark);">GREEN</b> — the color of shade and secrets.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="page" id="page-timeact" data-dot="#D3B26B">
+  <div class="story-page mood-time">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 320">
+          <use href="#tree-shape"/>
+          <use href="#time-char" x="160" y="10" width="90" height="130"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 9</div>
+        <p class="story-text">Then Time took his turn, moving slowly and patiently from branch to branch, letting a few apples turn their sugars into honey.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="page" id="page-yellowreveal" data-dot="#E8A83B">
+  <div class="story-page mood-yellow">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 300 300">
+          <g transform="translate(90,90)">
+            <use href="#apple-shape" class="apple-yellow" width="120" height="132"/>
+          </g>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 10</div>
+        <p class="story-text">Those apples blushed into sweet <b style="color:var(--yellow-dark);">YELLOW</b> — the color of patience rewarded.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="page" id="page-mixed" data-dot="#E7A79D">
+  <div class="story-page mood-mixed">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 320">
+          <use href="#tree-shape"/>
+          <use href="#apple-shape" class="apple-pink" x="80" y="80" width="30" height="33"/>
+          <use href="#apple-shape" class="apple-red" x="180" y="60" width="30" height="33"/>
+          <use href="#apple-shape" class="apple-yellow" x="260" y="90" width="30" height="33"/>
+          <use href="#apple-shape" class="apple-green" x="120" y="130" width="30" height="33"/>
+          <use href="#apple-shape" class="apple-pink" x="220" y="140" width="30" height="33"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 11</div>
+        <p class="story-text">And a few lucky apples got a little bit of <i>everything</i> — sun, rain, and time — so they turned rosy pink, or gold-freckled, or blushing red.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="page" id="page-farmer" data-dot="#F1BF6C">
+  <div class="story-page mood-farmer">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 300 260">
+          <use href="#farmer-char" x="70" y="30" width="130" height="220"/>
+          <use href="#basket" x="10" y="150" width="90" height="70"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 12</div>
+        <p class="story-text">When morning came, the farmer walked into the orchard and gasped. <span class="quote">"What happened here?"</span> he laughed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="page" id="page-explain" data-dot="#D3483A">
+  <div class="story-page mood-explain">
+    <div class="story-grid">
+      <div class="scene-box">
+        <svg viewBox="0 0 300 300">
+          <g transform="translate(90,90)">
+            <use href="#apple-shape" class="apple-red" width="120" height="132"/>
+          </g>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 13</div>
+        <p class="story-text"><span class="quote">"We each have our own story,"</span> said the little apple. <span class="quote">"Now you can see it, just by looking at us!"</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="page" id="page-finale" data-dot="#EEBE5A">
+  <div class="story-page mood-finale">
+    <div class="story-grid reverse">
+      <div class="scene-box">
+        <svg viewBox="0 0 400 320">
+          <use href="#tree-shape"/>
+          <use href="#apple-shape" class="apple-red" x="60" y="70" width="28" height="31"/>
+          <use href="#apple-shape" class="apple-green" x="260" y="60" width="28" height="31"/>
+          <use href="#apple-shape" class="apple-yellow" x="150" y="40" width="28" height="31"/>
+          <use href="#apple-shape" class="apple-pink" x="200" y="90" width="28" height="31"/>
+          <use href="#apple-shape" class="apple-red" x="110" y="110" width="28" height="31"/>
+          <use href="#apple-shape" class="apple-yellow" x="280" y="130" width="28" height="31"/>
+          <use href="#apple-shape" class="apple-green" x="70" y="150" width="28" height="31"/>
+        </svg>
+      </div>
+      <div class="text-box">
+        <div class="page-num-label">Page 14</div>
+        <p class="story-text">And that is why, to this very day, apples come in so many colors — red for sunshine, green for shade, yellow for patience, and every color for apples who got a little bit of it all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="page" id="page-end" data-dot="#D3483A">
+  <div class="story-page mood-end">
+    <div class="story-grid" style="grid-template-columns:1fr; text-align:center;">
+      <div>
+        <svg viewBox="0 0 300 130" style="width:260px; margin:0 auto 24px; display:block;">
+          <use href="#apple-shape" class="apple-red" x="10" y="10" width="80" height="88"/>
+          <use href="#apple-shape" class="apple-green" x="110" y="10" width="80" height="88"/>
+          <use href="#apple-shape" class="apple-yellow" x="210" y="10" width="80" height="88"/>
+        </svg>
+        <h2 class="display" style="font-size:42px; margin:0 0 20px;">The End</h2>
+        <button class="begin-btn" onclick="goTo('cover')">Back to Cover</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BOTTOM NAV / PAGE TABS ===================== -->
+<div class="bottom-nav">
+  <button class="nav-arrow" id="prevBtn" onclick="step(-1)">←</button>
+  <div class="dot-track" id="dotTrack"></div>
+  <button class="nav-arrow" id="nextBtn" onclick="step(1)">→</button>
+</div>
+
+<script>
+  const pages = [
+    {id:'cover', label:'Cover', dot:null},
+    {id:'bored', label:'Bored Green Apples', dot:'#AFC79A'},
+    {id:'wish', label:'The Little Apple Wishes', dot:'#AFC79A'},
+    {id:'moon', label:'The Moon\'s Idea', dot:'#2C4468'},
+    {id:'friends', label:'Sun, Rain & Time', dot:'#2C4468'},
+    {id:'sunact', label:'Sun Gets to Work', dot:'#F6C453'},
+    {id:'redreveal', label:'Turning Red', dot:'#D3483A'},
+    {id:'rainact', label:'Rain\'s Lullaby', dot:'#7FB89A'},
+    {id:'greenreveal', label:'Turning Green', dot:'#4B7A54'},
+    {id:'timeact', label:'Time\'s Patience', dot:'#D3B26B'},
+    {id:'yellowreveal', label:'Turning Yellow', dot:'#E8A83B'},
+    {id:'mixed', label:'A Little of Everything', dot:'#E7A79D'},
+    {id:'farmer', label:'The Farmer\'s Surprise', dot:'#F1BF6C'},
+    {id:'explain', label:'Our Own Story', dot:'#D3483A'},
+    {id:'finale', label:'The Apple Rainbow', dot:'#EEBE5A'},
+    {id:'end', label:'The End', dot:'#D3483A'},
+  ];
+
+  let currentIndex = 0;
+  const visited = new Set(['cover']);
+
+  function buildToc(){
+    const grid = document.getElementById('tocGrid');
+    pages.forEach((p, i) => {
+      if(p.id === 'cover') return;
+      const card = document.createElement('div');
+      card.className = 'toc-card';
+      card.onclick = () => goTo(p.id);
+      card.innerHTML = `<div class="toc-num">Page ${i}</div>
+        <svg viewBox="0 0 100 110" style="fill:${p.dot}"><use href="#apple-shape"/></svg>
+        <div class="toc-label">${p.label}</div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function buildDots(){
+    const track = document.getElementById('dotTrack');
+    pages.forEach((p,i) => {
+      if(p.id === 'cover') return;
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.style.setProperty('--dotcolor', p.dot);
+      d.title = p.label;
+      d.onclick = () => goTo(p.id);
+      d.dataset.id = p.id;
+      track.appendChild(d);
+    });
+  }
+
+  function goTo(id){
+    const idx = pages.findIndex(p => p.id === id);
+    if(idx === -1) return;
+    currentIndex = idx;
+    visited.add(id);
+    document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('pageTag').textContent = pages[idx].label;
+    updateDots();
+    updateArrows();
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+
+  function updateDots(){
+    document.querySelectorAll('.dot').forEach(d => {
+      d.classList.toggle('visited', visited.has(d.dataset.id));
+      d.classList.toggle('current', d.dataset.id === pages[currentIndex].id);
+    });
+  }
+
+  function updateArrows(){
+    document.getElementById('prevBtn').disabled = currentIndex <= 0;
+    document.getElementById('nextBtn').disabled = currentIndex >= pages.length - 1;
+  }
+
+  function step(dir){
+    const newIndex = currentIndex + dir;
+    if(newIndex < 0 || newIndex >= pages.length) return;
+    goTo(pages[newIndex].id);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight') step(1);
+    if(e.key === 'ArrowLeft') step(-1);
+  });
+
+  buildToc();
+  buildDots();
+  updateArrows();
+</script>
+
+</body>
+</html>
